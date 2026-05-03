@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Achados — Casa & Organização</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--green:#22C55E;--green-dark:#16A34A;--green-dim:rgba(34,197,94,0.12);--bg:#0A0A0A;--bg2:#141414;--bg3:#1C1C1C;--border:rgba(255,255,255,0.07);--text:#F5F5F5;--muted:#888;--orange:#FF5722}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+
+header{padding:2.5rem 2rem 1.5rem;text-align:center}
+.logo-row{display:inline-flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.logo-icon{width:44px;height:44px;background:var(--green);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:white;flex-shrink:0}
+.logo-text{font-size:clamp(28px,6vw,48px);font-weight:900;color:white;letter-spacing:-1px;text-transform:uppercase}
+.logo-text em{color:var(--green);font-style:normal}
+
+.search-row{display:flex;gap:10px;max-width:640px;margin:0 auto 2rem;padding:0 1rem}
+.search-input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:14px;color:var(--text);font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
+.search-input::placeholder{color:var(--muted)}
+.search-input:focus{border-color:var(--green)}
+.cat-select{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:14px;color:var(--text);font-family:'Inter',sans-serif;outline:none;cursor:pointer;min-width:180px}
+.cat-select option{background:var(--bg2)}
+
+.filter-bar{display:flex;gap:8px;padding:0 2rem 1.5rem;flex-wrap:wrap;justify-content:center}
+.ftab{padding:7px 18px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;transition:all .2s;font-weight:500}
+.ftab.active,.ftab:hover{background:var(--green);color:white;border-color:var(--green)}
+
+.stats{display:flex;justify-content:center;gap:2.5rem;padding:.75rem 2rem 1.75rem;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-n{font-size:20px;font-weight:800;color:var(--green)}
+.stat-l{font-size:11px;color:var(--muted);margin-top:2px}
+
+.count-bar{padding:.75rem 2rem;font-size:13px;color:var(--muted);border-top:1px solid var(--border)}
+.count-bar span{color:var(--green);font-weight:600}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:var(--border)}
+
+.pcard{background:var(--bg);display:flex;flex-direction:column;cursor:pointer;transition:background .15s;position:relative}
+.pcard:hover{background:var(--bg2)}
+
+.pimg-wrap{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;background:var(--bg2)}
+.pimg{width:100%;height:100%;object-fit:cover;transition:transform .35s;display:block}
+.pcard:hover .pimg{transform:scale(1.05)}
+.pimg-placeholder{width:100%;height:100%;display:none;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,#1a1a1a,#2a2a2a)}
+
+.pbadge{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:.04em;text-transform:uppercase;z-index:2}
+.bh{background:var(--orange);color:white}
+.bn{background:var(--green);color:white}
+.bt{background:#7B2FBE;color:white}
+.bs{background:#E65100;color:white}
+
+.pbody{padding:1rem 1.1rem 1.25rem;flex:1;display:flex;flex-direction:column;border-top:1px solid var(--border)}
+.pcat{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-weight:500}
+.pname{font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pfoot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:8px}
+.pprice{font-size:22px;font-weight:800;color:white}
+.bbuy{background:var(--orange);color:white;border:none;padding:10px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;white-space:nowrap;flex-shrink:0}
+.bbuy:hover{background:#e64a19;transform:scale(1.03)}
+
+.empty{text-align:center;padding:4rem 2rem;color:var(--muted);grid-column:1/-1}
+.empty-ico{font-size:48px;margin-bottom:1rem}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border-radius:16px;max-width:460px;width:100%;position:relative;box-shadow:0 24px 80px rgba(0,0,0,0.8);animation:mi .22s ease;max-height:90vh;overflow-y:auto;border:1px solid var(--border)}
+@keyframes mi{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px 16px 0 0;display:block}
+.modal-img-placeholder{width:100%;aspect-ratio:1/1;display:none;align-items:center;justify-content:center;font-size:80px;background:linear-gradient(135deg,#1a1a1a,#2a2a2a);border-radius:16px 16px 0 0}
+.mclose{position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);border:1px solid var(--border);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:white;z-index:10}
+.mbody{padding:1.4rem}
+.mshop{font-size:11px;color:var(--muted);margin-bottom:.3rem}
+.mtitle{font-size:17px;font-weight:700;color:white;margin-bottom:1rem;line-height:1.35}
+.mprice{font-size:30px;font-weight:900;color:white;margin-bottom:1.1rem}
+.mfeats{margin-bottom:1.4rem;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.mfeat{display:flex;align-items:center;gap:10px;font-size:13px;color:#ccc;padding:9px 14px;border-bottom:1px solid var(--border)}
+.mfeat:last-child{border-bottom:none}
+.mfeat::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+.bshopee{width:100%;background:var(--orange);color:white;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;text-decoration:none}
+.bshopee:hover{background:#e64a19;transform:translateY(-2px)}
+
+footer{padding:2rem;text-align:center;border-top:1px solid var(--border);margin-top:1px}
+.footer-logo{font-size:16px;font-weight:800;color:white;text-transform:uppercase;letter-spacing:-0.5px;margin-bottom:.5rem}
+.footer-logo em{color:var(--green);font-style:normal}
+.footer-disc{font-size:11px;color:var(--muted);max-width:500px;margin:0 auto;line-height:1.6}
+
+@media(max-width:600px){
+  .search-row{flex-direction:column}
+  .cat-select{min-width:unset}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .pprice{font-size:16px}
+  .bbuy{font-size:11px;padding:8px 10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-row">
+    <div class="logo-icon">G</div>
+    <div class="logo-text">Green <em>Achados</em></div>
+  </div>
+  <div class="search-row">
+    <input class="search-input" id="search" type="text" placeholder="Buscar produto (ex: panela, espelho, mop...)" oninput="applyFilters()">
+    <select class="cat-select" id="catsel" onchange="applyFilters()">
+      <option value="all">Todas as categorias</option>
+      <option value="cozinha">🍳 Cozinha</option>
+      <option value="decoracao">🪞 Decoração</option>
+      <option value="organizacao">🗂 Organização</option>
+      <option value="limpeza">🧹 Limpeza</option>
+      <option value="textil">🛏 Têxtil</option>
+    </select>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n">15</div><div class="stat-l">produtos selecionados</div></div>
+    <div class="stat"><div class="stat-n">100%</div><div class="stat-l">Shopee oficial</div></div>
+    <div class="stat"><div class="stat-n">Grátis</div><div class="stat-l">frete na maioria</div></div>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <button class="ftab active" onclick="setTab(this,'all')">Todos</button>
+  <button class="ftab" onclick="setTab(this,'cozinha')">🍳 Cozinha</button>
+  <button class="ftab" onclick="setTab(this,'decoracao')">🪞 Decoração</button>
+  <button class="ftab" onclick="setTab(this,'organizacao')">🗂 Organização</button>
+  <button class="ftab" onclick="setTab(this,'limpeza')">🧹 Limpeza</button>
+  <button class="ftab" onclick="setTab(this,'textil')">🛏 Têxtil</button>
+</div>
+
+<div class="count-bar">Mostrando <span id="count-num">15</span> produtos</div>
+<div class="grid" id="pgrid"></div>
+
+<footer>
+  <div class="footer-logo">Green <em>Achados</em></div>
+  <div class="footer-disc">Este site contém links de afiliado Shopee. Ao comprar através dos nossos links, você nos ajuda a continuar trazendo os melhores achados — sem custo adicional para você. ❤️</div>
+</footer>
+
+<div class="overlay" id="overlay" onclick="closeOut(event)">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+var P=[
+  {id:0,  cat:'decoracao',  e:'🪞', b:'bt', bt:'TOP',      n:'Espelho Oval Grande de Parede com LED Orgânico – Luz Quente e Fria para Banheiro Sala Quarto', p:'R$ 60,90',  sh:'ALDECOR',              img:'https://down-br.img.susercontent.com/file/br-11134207-81z1k-meyvgeobw3d376.webp', f:['Luz quente e fria regulável','Design orgânico moderno','Ideal para banheiro, sala e quarto','Fácil instalação na parede'], l:'https://s.shopee.com.br/9KeXLwXW9R'},
+  {id:1,  cat:'cozinha',    e:'🍳', b:'bh', bt:'OFERTA',   n:'Jogo de Panelas 13 Peças + Panela de Pressão 2L Conjunto Teflon Antiaderente Frigideira Caçarola', p:'R$ 179,99', sh:'ClickComercioDigital',  img:'https://down-br.img.susercontent.com/file/br-11134207-820ll-mlw8e6mhslc068.webp', f:['13 peças + panela de pressão 2L','Antiaderente Teflon premium','Frigideira e caçarola inclusos','Conjunto completo para qualquer cozinha'], l:'https://s.shopee.com.br/9panwrVc8Y'},
+  {id:2,  cat:'cozinha',    e:'🥂', b:'bh', bt:'HOT',      n:'Jogo Taças Vidro Diamond Conjunto Taça Para Água Vinho Tinto Suco Diamante', p:'R$ 14,89',  sh:'Life Hack Homeware',    img:'https://down-br.img.susercontent.com/file/br-11134207-820lp-mldnylumwikm80.webp', f:['Design Diamond exclusivo','Para água, vinho e suco','Vidro resistente de qualidade','Conjunto decorativo e funcional'], l:'https://s.shopee.com.br/9fHNkYWFTX'},
+  {id:3,  cat:'organizacao',e:'🗑️',b:'bn', bt:'NOVO',     n:'Lixeira Tampa Click Dispenser Integrado De Sacos De Lixo Banheiro Lavabo Cozinha Escritório', p:'R$ 28,99',  sh:'DOMUS DELICATA',       img:'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mfmt9lo5qlfoa9.webp', f:['Tampa click prática','Dispenser integrado para sacos','Ideal para banheiro e cozinha','Design moderno e compacto'], l:'https://s.shopee.com.br/AADeLTULSe'},
+  {id:4,  cat:'cozinha',    e:'☕', b:'bn', bt:'PRESENTE', n:'Kit Jogo Conjunto 6 Xícara Mãe Café Chá Cappuccino Porcelana', p:'R$ 78,90',  sh:'Antilpe_Decor',         img:'https://down-br.img.susercontent.com/file/sg-11134201-8260s-mkwe8v1a4g0352.webp', f:['6 xícaras em porcelana fina','Tema especial para Mãe','Ideal para café, chá e cappuccino','Ótima opção de presente'], l:'https://s.shopee.com.br/9zuE9AUynd'},
+  {id:5,  cat:'cozinha',    e:'🥄', b:'bh', bt:'HOT',      n:'Kit C/12 Peças Utensílios De Cozinha Colheres Espátula Silicone Cabo Madeira Livre BPA', p:'R$ 24,98',  sh:'JUNGE TECH LTDA',       img:'https://down-br.img.susercontent.com/file/br-11134207-7r98o-mcu9hg9lje2pb4.webp', f:['12 peças completas','Silicone livre de BPA','Cabo de madeira decorativo','Resistente ao calor'], l:'https://s.shopee.com.br/AUqUk5T4mk'},
+  {id:6,  cat:'cozinha',    e:'🫖', b:'bs', bt:'ESPECIAL', n:'Kit Caneca Porcelana e Pratinho Ondulado Mãe Vc é Especial', p:'R$ 32,80',  sh:'Neo Porcelanas',        img:'https://down-br.img.susercontent.com/file/br-11134207-7r98o-m6fid2i875gn47.webp', f:['Porcelana de alta qualidade','Pratinho ondulado incluso','Mensagem especial para Mãe','Embalagem presente'], l:'https://s.shopee.com.br/AKX4XmTi7j'},
+  {id:7,  cat:'cozinha',    e:'🍵', b:'bs', bt:'DESTAQUE', n:'Kit Café Cerâmica Completo Bule Xícaras Pires Jogo de Chá Rústico Decorativo', p:'R$ 29,99',  sh:'TM Decor & Variedades', img:'https://down-br.img.susercontent.com/file/br-11134207-820lq-mm0m0fq9f47a6d.webp', f:['Kit completo com bule','Xícaras e pires inclusos','Estilo rústico decorativo','Cerâmica elegante'], l:'https://s.shopee.com.br/8ASZxnbxWK'},
+  {id:8,  cat:'cozinha',    e:'🫕', b:'bh', bt:'HOT',      n:'Jogo De Panelas 10 Peças Antiaderente Coffee Cappuccino Kit Talheres', p:'R$ 189,90', sh:'ARARAS ONLINE',         img:'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mgqyauzfcc8wdf.webp', f:['10 peças antiaderente premium','Cor exclusiva Coffee/Cappuccino','Kit talheres incluso','Caçarola + frigideira + fervedor'], l:'https://s.shopee.com.br/8099lUcarJ'},
+  {id:9,  cat:'organizacao',e:'🫙', b:'bt', bt:'TOP',      n:'Porta Mantimento de Vidro Borossilicato Canelado - Vencedor', p:'R$ 22,89',  sh:'atacadovencedor',       img:'https://down-br.img.susercontent.com/file/sg-11134201-7rdyi-mdqibwz8uokk13.webp', f:['Vidro borossilicato resistente','Design canelado exclusivo','Hermeticamente vedado','Ideal para despensa'], l:'https://s.shopee.com.br/8V5QMPagqQ'},
+  {id:10, cat:'organizacao',e:'🔧', b:'bh', bt:'MAIS VENDIDO', n:'40/46 Peças Jogo De Chave Catraca Caixa De Ferramentas Completa Reversível Soquetes Maleta', p:'R$ 30,99',  sh:'RISESHOP_brasil',       img:'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mfrvxdr9i96v11.webp', f:['40 a 46 peças completas','Catraca reversível de qualidade','Maleta de organização inclusa','Soquetes variados'], l:'https://s.shopee.com.br/8Km0A6bKBP'},
+  {id:11, cat:'limpeza',    e:'🧹', b:'bt', bt:'TOP',      n:'MOP Spray Rodo Esfregão com Reservatório Rodo Mágico Limpa Seca', p:'R$ 34,80',  sh:'Aura do Brasil',        img:'https://down-br.img.susercontent.com/file/br-11134207-81z1k-me4e8lkgp1j5e6.webp', f:['Spray integrado no cabo','Reservatório de água incluso','Limpa e seca ao mesmo tempo','Mop reutilizável lavável'], l:'https://s.shopee.com.br/8piGl1ZQAW'},
+  {id:12, cat:'textil',     e:'🛏️',b:'bh', bt:'OFERTA',   n:'Cobertor Manta Casal 2,00m X 1,80m ou PET Macio Microfibra Liso Estampado', p:'R$ 19,90',  sh:'CasaLauraEnxovais',    img:'https://down-br.img.susercontent.com/file/br-11134207-820lh-mnlshsu1xy4g3a.webp', f:['Tamanho casal 2,00x1,80m','Microfibra extra macia','Liso e estampado disponível','Versão pet 0,90x0,80cm'], l:'https://s.shopee.com.br/8fOqYia3VV'},
+  {id:13, cat:'organizacao',e:'🍽️',b:'bt', bt:'TOP',      n:'Escorredor de Louça Organizador de Pia Rack Cozinha Duplo Aço Carbono Com Porta Copos Talheres', p:'R$ 91,90',  sh:'KING BOUTIQUES',        img:'https://down-br.img.susercontent.com/file/br-11134207-81z1k-mggbom032gp07d.webp', f:['Aço carbono resistente','Duplo nível de organização','Porta copos e talheres incluso','Design moderno para pia'], l:'https://s.shopee.com.br/9AL79dY9Uc'},
+  {id:14, cat:'cozinha',    e:'🥕', b:'bt', bt:'TOP',      n:'Kit 12 em 1 Cortador Multifuncional Fatiador Picador Ralador Legumes Verduras Fruta Cozinha', p:'R$ 39,90',  sh:'ROMO Brasil',           img:'https://down-br.img.susercontent.com/file/br-11134207-81zud-mkk6d8ljyxab34.webp', f:['12 funções em 1 só produto','Corta, fatia, pica e rala','Para legumes, frutas e verduras','Facilita o preparo diário'], l:'https://s.shopee.com.br/901gxKYmpb'}
+];
+
+function imgEl(src,cls,emoji){
+  return '<img class="'+cls+'" src="'+src+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+        +'<div class="'+(cls==='pimg'?'pimg-placeholder':'modal-img-placeholder')+'">'+emoji+'</div>';
+}
+
+function setTab(btn,cat){
+  document.querySelectorAll('.ftab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('catsel').value=cat;
+  applyFilters();
+}
+
+function applyFilters(){
+  var q=document.getElementById('search').value.toLowerCase();
+  var cat=document.getElementById('catsel').value;
+  document.querySelectorAll('.ftab').forEach(function(b,i){
+    var cats=['all','cozinha','decoracao','organizacao','limpeza','textil'];
+    b.classList.toggle('active',cats[i]===cat);
+  });
+  var list=P.filter(function(p){
+    return (cat==='all'||p.cat===cat)&&(!q||p.n.toLowerCase().includes(q)||p.cat.includes(q)||p.sh.toLowerCase().includes(q));
+  });
+  renderGrid(list);
+}
+
+function renderGrid(list){
+  document.getElementById('count-num').textContent=list.length;
+  if(!list.length){
+    document.getElementById('pgrid').innerHTML='<div class="empty"><div class="empty-ico">🔍</div><div>Nenhum produto encontrado.</div></div>';
+    return;
+  }
+  var h='';
+  list.forEach(function(p){
+    h+='<div class="pcard" onclick="openM('+p.id+')">';
+    h+='<div class="pimg-wrap">';
+    h+=imgEl(p.img,'pimg',p.e);
+    h+='<span class="pbadge '+p.b+'">'+p.bt+'</span>';
+    h+='</div>';
+    h+='<div class="pbody">';
+    h+='<div class="pcat">'+p.cat+'</div>';
+    h+='<div class="pname">'+p.n+'</div>';
+    h+='<div class="pfoot"><div class="pprice">'+p.p+'</div>';
+    h+='<button class="bbuy" onclick="event.stopPropagation();window.open(\''+p.l+'\',\'_blank\')">VER NA SHOPEE</button>';
+    h+='</div></div></div>';
+  });
+  document.getElementById('pgrid').innerHTML=h;
+}
+
+function openM(id){
+  var p=P[id];
+  var h='<button class="mclose" onclick="closeM()">✕</button>';
+  h+=imgEl(p.img,'modal-img',p.e);
+  h+='<div class="mbody">';
+  h+='<div class="mshop">Vendido por: '+p.sh+'</div>';
+  h+='<div class="mtitle">'+p.n+'</div>';
+  h+='<div class="mprice">'+p.p+'</div>';
+  h+='<div class="mfeats">';
+  p.f.forEach(function(f){h+='<div class="mfeat">'+f+'</div>';});
+  h+='</div>';
+  h+='<a href="'+p.l+'" target="_blank" rel="noopener" class="bshopee">🛒 VER NA SHOPEE</a>';
+  h+='</div>';
+  document.getElementById('modal').innerHTML=h;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeM(){document.getElementById('overlay').classList.remove('open');}
+function closeOut(e){if(e.target===document.getElementById('overlay'))closeM();}
+
+renderGrid(P);
+</script>
+</body>
+</html>
